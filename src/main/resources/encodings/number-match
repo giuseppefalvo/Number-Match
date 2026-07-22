@@ -1,0 +1,25 @@
+select_move(X1,Y1,X2,Y2,V) | not_select_move(X1,Y1,X2,Y2,V) :- move(X1,Y1,X2,Y2,V).
+:- #count {X1,Y1,X2,Y2,V : select_move(X1,Y1,X2,Y2,V)} != 1.
+
+nTot(N) :- N = #count {R,C : cell(R,C,V), V != 0}.
+endgame :- nTot(N), N <= 12.
+nNum(V,N) :- cell(_,_,V), N = #count {R,C : cell(R,C,V)}.
+:~ endgame, select_move(X1,Y1,_,_,_), cell(X1,Y1,V), nNum(V,N). [N@5,V]
+:~ endgame, select_move(_,_,X2,Y2,_), cell(X2,Y2,V), nNum(V,N). [N@5,V]
+
+nCelleGriglia(N) :- N = #count {R,C : cell(R,C,_)}.
+tanteRighe :- nCelleGriglia(N), N >= 60.
+nCelleAttive(R,N) :- cell(R,_,_), N = #count {R,C : cell(R,C,V), V != 0}.
+:~ tanteRighe, select_move(X1,_,_,_,_), nCelleAttive(X1,N), N>3. [1@4,X1]
+:~ tanteRighe, select_move(_,_,X2,_,_), nCelleAttive(X2,N), N>3. [1@4,X2]
+
+:~ select_move(X1,Y1,X2,Y2,V). [V@3]
+
+nMove(X,Y,N) :- cell(X,Y,_), N = #count {X,Y : move(X,Y,_,_,_)}.
+:~ select_move(X1,Y1,_,_,_), nMove(X1,Y1,N). [N@2,X1,Y1]
+:~ select_move(_,_,X2,Y2,_), nMove(X2,Y2,N). [N@2,X2,Y2]
+
+:~ select_move(X1,Y1,_,_,_), cell(X1,Y1,V), nNum(V,N). [N@1,V]
+:~ select_move(_,_,X2,Y2,_), cell(X2,Y2,V), nNum(V,N). [N@1,V]
+
+#show select_move/5.
